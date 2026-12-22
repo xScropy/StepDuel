@@ -1,0 +1,114 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function me() { return request.auth.uid; }
+    function signedIn() { return request.auth != null; }
+    function pair(a, b) { return a < b ? a + '_' + b : b + '_' + a; }
+    function docAt(c, id) { return /databases/$(database)/documents/$(c)/$(id); }
+    function friends(a, b) { return exists(docAt('friendships', pair(a, b))); }
+    function nameOk(n) { return n is string && n.size() > 0 && n.size() <= 40; }
+
+    match /users/{uid} {
+      allow get: if signedIn() && (uid == me() || friends(me(), uid));
+      allow create, update: if signedIn() && uid == me()
+        && request.resource.data.keys().hasOnly(['name', 'code', 'badges'])
+        && nameOk(request.resource.data.name)
+        && request.resource.data.badges is list && request.resource.data.badges.size() <= 40
+        && (resource == null || request.resource.data.code == resource.data.code);
+      allow delete: if signedIn() && uid == me();
+    }
+
+    // Anyone signed in can look up one exact code. Codes can't be listed.
+    match /friendCodes/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn() && code.matches('^[2-9A-HJKMNP-Z]{6}$')
+        && request.resource.data.keys().hasOnly(['uid', 'name'])
+        && request.resource.data.uid == me() && nameOk(request.resource.data.name);
+      allow delete: if signedIn() && resource.data.uid == me();
+    }
+
+    match /friendRequests/{id} {
+      allow read: if signedIn() && (resource.data.from == me() || resource.data.to == me());
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['from', 'to', 'fromName', 'toName'])
+        && request.resource.data.from == me() && request.resource.data.to != me()
+        && id == me() + '_' + request.resource.data.to
+        && nameOk(request.resource.data.fromName) && nameOk(request.resource.data.toName);
+      allow delete: if signedIn() && (resource.data.from == me() || resource.data.to == me());
+    }
+
+    match /friendships/{id} {
+      allow read, delete: if signedIn() && me() in resource.data.players;
+      // Only the person who was asked can turn a request into a friendship.
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['players', 'names'])
+        && request.resource.data.players.size() == 2 && me() in request.resource.data.players
+        && id == request.resource.data.players[0] + '_' + request.resource.data.players[1]
+        && request.resource.data.players[0] < request.resource.data.players[1]
+        && exists(docAt('friendRequests', other(request.resource.data.players) + '_' + me()));
+      function other(p) { return p[0] == me() ? p[1] : p[0]; }
+    }
+
+    match /challenges/{id} {
+      allow read: if signedIn() && me() in resource.data.players;
+      allow create: if signedIn() && validNew(request.resource.data);
+      allow update: if signedIn() && me() in resource.data.players
+        && (answers() || reports() || forgetsMyName());
+
+      function invitable(p, i) { return i >= p.size() || friends(me(), p[i]); }
+      function validNew(c) {
+        return c.keys().hasOnly(['kind', 'metric', 'target', 'startMs', 'endMs', 'creator', 'players', 'names', 'accepted', 'declined', 'progress'])
+          && c.creator == me() && c.players[0] == me() && c.accepted == [me()]
+          && c.declined.size() == 0 && c.progress.size() == 0
+          && c.players.size() >= 2 && c.players.size() <= 10 && c.players.toSet().size() == c.players.size()
+          && c.metric in ['STEPS', 'METERS']
+          && ((c.kind == 'DUEL' && c.players.size() == 2 && c.target == null)
+            || (c.kind == 'RACE' && c.target is int && c.target >= 1000 && c.target <= 2000000))
+          && c.startMs is int && c.endMs is int && c.endMs > c.startMs
+          && c.startMs >= request.time.toMillis() - 600000 && c.startMs <= request.time.toMillis() + 864000000
+          && c.endMs - c.startMs <= 2682000000
+          && invitable(c.players, 1) && invitable(c.players, 2) && invitable(c.players, 3)
+          && invitable(c.players, 4) && invitable(c.players, 5) && invitable(c.players, 6)
+          && invitable(c.players, 7) && invitable(c.players, 8) && invitable(c.players, 9);
+      }
+
+      function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+      function addsMe(field) {
+        return changed() == [field].toSet()
+          && request.resource.data[field].toSet() == resource.data[field].toSet().union([me()].toSet())
+          && request.resource.data[field].size() == resource.data[field].size() + 1;
+      }
+      function answers() {
+        return !(me() in resource.data.accepted) && !(me() in resource.data.declined)
+          && request.time.toMillis() < resource.data.endMs && (addsMe('accepted') || addsMe('declined'));
+      }
+
+      // Players report only their own steps: never fewer, never faster than a person can move.
+      function reports() {
+        return me() in resource.data.accepted && changed() == ['progress'].toSet()
+          && request.resource.data.progress.diff(resource.data.progress).affectedKeys() == [me()].toSet()
+          && reportOk(request.resource.data.progress[me()], resource.data.progress.get(me(), {'value': 0, 'reachedAtMs': null, 'syncedMs': 0}));
+      }
+      function minutesOpen() {
+        return (request.time.toMillis() < resource.data.endMs ? request.time.toMillis() : resource.data.endMs) - resource.data.startMs;
+      }
+      function perMinute() { return resource.data.metric == 'STEPS' ? 250 : 400; }
+      function reportOk(now, old) {
+        return now.keys().hasOnly(['value', 'reachedAtMs', 'syncedMs'])
+          && now.value is int && now.value >= old.value
+          && now.value <= (minutesOpen() / 60000 + 1) * perMinute()
+          && now.syncedMs is int && now.syncedMs >= old.syncedMs && now.syncedMs <= request.time.toMillis() + 300000
+          && (old.reachedAtMs != null ? now.reachedAtMs == old.reachedAtMs
+            : (now.reachedAtMs == null || (resource.data.kind == 'RACE' && now.value >= resource.data.target
+              && now.reachedAtMs is int && now.reachedAtMs > resource.data.startMs
+              && now.reachedAtMs <= resource.data.endMs && now.reachedAtMs <= now.syncedMs)));
+      }
+
+      function forgetsMyName() {
+        return changed() == ['names'].toSet()
+          && request.resource.data.names.diff(resource.data.names).affectedKeys() == [me()].toSet()
+          && request.resource.data.names[me()] is string && request.resource.data.names[me()].size() <= 40;
+      }
+    }
+  }
+}

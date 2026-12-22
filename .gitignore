@@ -1,0 +1,13 @@
+.gradle/
+build/
+local.properties
+keystore.properties
+*.jks
+*.apk
+.idea/
+node_modules/
+firebase-tests/firestore.rules
+firebase-tests/package-lock.json
+*.log
+app/google-services.json
+.kotlin/
