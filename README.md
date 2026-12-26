@@ -11,6 +11,7 @@
 <p align="center">
   <a href="#install">Download</a> ·
   <a href="#features">Features</a> ·
+  <a href="#screenshots">Screenshots</a> ·
   <a href="#how-counting-works">How counting works</a> ·
   <a href="#build-from-source">Build</a> ·
   <a href="README.ar.md">العربية</a>
@@ -22,20 +23,64 @@ Walking more is easier when someone is ahead of you. StepDuel counts your steps 
 
 ## Features
 
-- **Duels.** One friend, one day, a weekend or a week. Most steps wins.
-- **Races.** Up to 10 players. First to a step or distance target wins.
-- **You vs yesterday**, streaks, 15 achievements, and weekly and monthly history.
+### Compete
+- **Duels.** One friend, one day, a weekend or a week. Most steps or most kilometres wins.
+- **Races.** Up to 10 players. First to a step or distance target wins, with a time limit you choose.
+- Start now or tomorrow, and ask for a **rematch** with one tap.
+- **You vs yesterday**, so there is a race even on days with no challenge.
+- Notifications when someone overtakes you, and when you win or lose.
+- Add friends with a short code, and see your record against each of them.
+
+### Track
 - **Counts by itself.** Steps are recorded all day with the app closed. There is no session to start.
 - **Finds your walks** and shows their distance, speed and pace.
-- **Optional GPS walk** for live pace. Routes are never saved and your location never leaves the phone.
-- **English and Arabic**, light and dark.
+- Daily goal, streaks, steps by hour, and weekly and monthly charts with your average and best day.
+- **15 achievements**, from your first win to a kilometre in under 10 minutes.
+- **Optional GPS walk** for live pace, with pause. If the GPS is weak, distance is estimated from your steps.
+
+### Respectful
+- Works without signing in. An account is only for challenges with friends.
+- Routes are never saved and your location never leaves the phone.
+- Delete your account and its data from inside the app.
+- **Light and dark**, in English and Arabic.
 
 ## Screenshots
 
+**Light**
+
 <p align="center">
-  <img src="docs/challenges.png" alt="Challenges: a duel and a race" width="270">
-  <img src="docs/challenges-dark.png" alt="Challenges in the dark theme" width="270">
+  <img src="docs/screenshots/challenges.png" alt="Challenges" width="195">
+  <img src="docs/screenshots/today.png" alt="Today" width="195">
+  <img src="docs/screenshots/race.png" alt="A race" width="195">
+  <img src="docs/screenshots/won.png" alt="A finished duel" width="195">
 </p>
+
+**Dark**
+
+<p align="center">
+  <img src="docs/screenshots/challenges-dark.png" alt="Challenges, dark" width="195">
+  <img src="docs/screenshots/today-dark.png" alt="Today with the goal reached, dark" width="195">
+  <img src="docs/screenshots/welcome-dark.png" alt="First screen, dark" width="195">
+</p>
+
+<details>
+<summary><b>More screens</b></summary>
+<br>
+
+<p align="center">
+  <img src="docs/screenshots/new-challenge.png" alt="New challenge" width="195">
+  <img src="docs/screenshots/friends.png" alt="Friends" width="195">
+  <img src="docs/screenshots/achievements.png" alt="Achievements" width="195">
+  <img src="docs/screenshots/history.png" alt="History" width="195">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/live.png" alt="Live GPS walk" width="195">
+  <img src="docs/screenshots/profile.png" alt="Profile and settings" width="195">
+  <img src="docs/screenshots/welcome.png" alt="First screen" width="195">
+</p>
+
+</details>
 
 <p align="center"><sub>Screens show sample data.</sub></p>
 
