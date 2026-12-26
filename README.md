@@ -1,25 +1,47 @@
-# StepDuel
+<p align="center"><img src="docs/banner.png" alt="StepDuel: a step tracker built around challenging your friends"></p>
 
-An Android step tracker built around challenging your friends. English and Arabic.
-
-**[Download the latest APK](https://github.com/xScropy/StepDuel/releases/latest)** (Android 8 or newer, with Google Play services)
-
-<p>
-  <img src="docs/challenges.png" width="230" alt="Challenges screen with a duel scoreboard and a race">
-  <img src="docs/challenges-dark.png" width="230" alt="Challenges screen in dark theme">
-  <img src="docs/challenges-ar.png" width="230" alt="Challenges screen in Arabic">
+<p align="center">
+  <a href="https://github.com/xScropy/StepDuel/releases/latest"><img src="https://img.shields.io/github/v/release/xScropy/StepDuel?style=flat-square&label=release" alt="Latest release"></a>
+  <a href="https://github.com/xScropy/StepDuel/releases"><img src="https://img.shields.io/github/downloads/xScropy/StepDuel/total?style=flat-square" alt="Downloads"></a>
+  <img src="https://img.shields.io/badge/platform-Android%208+-444?style=flat-square" alt="Platform: Android 8+">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-444?style=flat-square" alt="License: MIT"></a>
+  <a href="https://github.com/xScropy/StepDuel"><img src="https://img.shields.io/github/stars/xScropy/StepDuel?style=flat-square" alt="Stars"></a>
 </p>
 
-*Screens show sample data.*
+<p align="center">
+  <a href="#install">Download</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#how-counting-works">How counting works</a> ·
+  <a href="#build-from-source">Build</a> ·
+  <a href="README.ar.md">العربية</a>
+</p>
 
-## What it does
+# StepDuel
 
-- **Counts steps all day**, with the app closed. No session to start.
-- **Finds your walks** by itself and shows their distance, speed and pace.
-- **Duels:** one friend, one day, a weekend or a week. Most steps wins.
-- **Races:** up to 10 players. First to a step or distance target wins.
-- **You vs yesterday**, streaks, 15 achievements, weekly and monthly history.
-- **Optional GPS walk** for live pace. Routes are never saved, and your location never leaves the phone.
+Walking more is easier when someone is ahead of you. StepDuel counts your steps all day and turns them into duels and races with friends.
+
+## Features
+
+- **Duels.** One friend, one day, a weekend or a week. Most steps wins.
+- **Races.** Up to 10 players. First to a step or distance target wins.
+- **You vs yesterday**, streaks, 15 achievements, and weekly and monthly history.
+- **Counts by itself.** Steps are recorded all day with the app closed. There is no session to start.
+- **Finds your walks** and shows their distance, speed and pace.
+- **Optional GPS walk** for live pace. Routes are never saved and your location never leaves the phone.
+- **English and Arabic**, light and dark.
+
+## Screenshots
+
+<p align="center">
+  <img src="docs/challenges.png" alt="Challenges: a duel and a race" width="270">
+  <img src="docs/challenges-dark.png" alt="Challenges in the dark theme" width="270">
+</p>
+
+<p align="center"><sub>Screens show sample data.</sub></p>
+
+## Install
+
+Download the APK from the [latest release](https://github.com/xScropy/StepDuel/releases/latest) and open it on your phone. You need Android 8 or newer with Google Play services.
 
 ## How counting works
 
@@ -27,7 +49,7 @@ Google's on-device [Recording API](https://developer.android.com/health-and-fitn
 
 Challenge steps are reported by each player's phone. [Firestore rules](firestore.rules) make sure players can only write their own steps, never lower them, and never report more than a person can walk.
 
-## Build it yourself
+## Build from source
 
 You need JDK 17 or newer and Android SDK 37.2.
 
@@ -45,3 +67,13 @@ Friend challenges need your own Firebase project. Everything else works without 
 To test the rules, copy `firestore.rules` into `firebase-tests/`, then run `npm install` and `npm test` there.
 
 On Windows, a long project path can break the Android build tools. Set `stepduel.buildRoot` in `local.properties` to a short folder on the same drive.
+
+## Contributing
+
+Bug reports and ideas are welcome in [Issues](https://github.com/xScropy/StepDuel/issues). For code, open a pull request that does one thing and says how you tested it.
+
+If this is useful to you, a star helps other people find it.
+
+## License
+
+[MIT](LICENSE) © xScropy
